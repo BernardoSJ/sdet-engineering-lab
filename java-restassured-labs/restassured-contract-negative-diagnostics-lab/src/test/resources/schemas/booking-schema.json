@@ -28,6 +28,9 @@
         }
       },
       "required": ["checkin", "checkout"]
+    },
+    "additionalneeds": {
+      "type": "string"
     }
   },
   "required": ["firstname", "lastname", "totalprice", "depositpaid", "bookingdates"]

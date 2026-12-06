@@ -43,7 +43,27 @@ public class BookingClient {
                 .post(BOOKING_ENDPOINT);
     }
 
+    public Response createBooking(String bookingPayload) {
+        return given()
+                .spec(requestSpecification)
+                .contentType(ContentType.JSON)
+                .body(bookingPayload)
+                .when()
+                .post(BOOKING_ENDPOINT);
+    }
+
     public Response updateBooking(int bookingId, BookingRequest bookingPayload, String token){
+        return given()
+                .spec(requestSpecification)
+                .contentType(ContentType.JSON)
+                .pathParam("bookingid",bookingId)
+                .cookie("token", token)
+                .body(bookingPayload)
+                .when()
+                .put(BOOKING_ENDPOINT + "/{bookingid}");
+    }
+
+    public Response updateBooking(int bookingId, String bookingPayload, String token){
         return given()
                 .spec(requestSpecification)
                 .contentType(ContentType.JSON)

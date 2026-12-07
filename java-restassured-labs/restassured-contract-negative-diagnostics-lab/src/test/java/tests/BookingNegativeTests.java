@@ -13,6 +13,7 @@ import models.BookingRequest;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 public class BookingNegativeTests {
@@ -23,6 +24,116 @@ public class BookingNegativeTests {
 
     private int bookingId;
     private String token;
+
+    @DataProvider(name = "bookingPayloads", parallel = false)
+    public Object[][] bookingPayloads() {
+        String missingFirstnamePayload = """
+                {
+                    "lastname":"Smith",
+                    "totalprice":250,
+                    "depositpaid":true,
+                    "bookingdates":
+                        {
+                            "checkin":"2026-12-10",
+                            "checkout":"2026-12-15"
+                        },
+                    "additionalneeds":"Breakfast"}
+                """;
+
+        String negativePricePayload = """
+                {
+                    "firstname":"Alex",
+                    "lastname":"Smith",
+                    "totalprice":-1,
+                    "depositpaid":true,
+                    "bookingdates":
+                        {
+                            "checkin":"2026-12-10",
+                            "checkout":"2026-12-15"
+                        },
+                    "additionalneeds":"Breakfast"}
+                """;
+
+        String emptyFirstnamePayload = """
+                {
+                    "firstname":"",
+                    "lastname":"Smith",
+                    "totalprice":250,
+                    "depositpaid":true,
+                    "bookingdates":
+                        {
+                            "checkin":"2026-12-10",
+                            "checkout":"2026-12-15"
+                        },
+                    "additionalneeds":"Breakfast"}
+                """;
+
+        String invalidPriceTypePayload = """
+                {
+                    "firstname":"Alex",
+                    "lastname":"Smith",
+                    "totalprice":true,
+                    "depositpaid":true,
+                    "bookingdates":
+                        {
+                            "checkin":"2026-12-10",
+                            "checkout":"2026-12-15"
+                        },
+                    "additionalneeds":"Breakfast"}
+                """;
+
+        String zeroPricePayload = """
+                {
+                    "firstname":"Alex",
+                    "lastname":"Smith",
+                    "totalprice":0,
+                    "depositpaid":true,
+                    "bookingdates":
+                        {
+                            "checkin":"2026-12-10",
+                            "checkout":"2026-12-15"
+                        },
+                    "additionalneeds":"Breakfast"}
+                """;
+
+        String positivePricePayload = """
+                {
+                    "firstname":"Alex",
+                    "lastname":"Smith",
+                    "totalprice":1,
+                    "depositpaid":true,
+                    "bookingdates":
+                        {
+                            "checkin":"2026-12-10",
+                            "checkout":"2026-12-15"
+                        },
+                    "additionalneeds":"Breakfast"}
+                """;
+
+        String invalidDateRangePayload = """
+                {
+                    "firstname":"Alex",
+                    "lastname":"Smith",
+                    "totalprice":250,
+                    "depositpaid":true,
+                    "bookingdates":
+                        {
+                            "checkin":"2026-12-10",
+                            "checkout":"2026-12-01"
+                        },
+                    "additionalneeds":"Breakfast"}
+                """;
+
+        return new Object[][] {
+                {"NEG-01 - Missing firstname", missingFirstnamePayload},
+                {"NEG-02 - Negative price", negativePricePayload},
+                {"NEG-03 - Empty firstname", emptyFirstnamePayload},
+                {"NEG-04 - Invalid price type", invalidPriceTypePayload},
+                {"NEG-05 - Zero price", zeroPricePayload},
+                {"NEG-06 - Positive price", positivePricePayload},
+                {"NEG-07 - Invalid date range", invalidDateRangePayload}
+        };
+    }
 
     @BeforeMethod
     public void setUpRequestAndResponse(){
@@ -63,180 +174,6 @@ public class BookingNegativeTests {
             System.out.println("[RESOURCE] No valid booking ID returned.");
         }
 
-    }
-
-    @Test(description = "Create booking without firstname")
-    public void createBookingWithMissingFirstname() {
-        String body = """
-                {
-                    "lastname":"Smith",
-                    "totalprice":250,
-                    "depositpaid":true,
-                    "bookingdates":
-                        {
-                            "checkin":"2026-12-10",
-                            "checkout":"2026-12-15"
-                        },
-                    "additionalneeds":"Breakfast"}
-                """;
-        authenticateUser();
-        Response response = bookingClient.createBooking(body);
-        registerCreatedBooking(response);
-        System.out.println(bookingId);
-        System.out.println("Status code: " + response.statusCode());
-        System.out.println("Content-Type: " + response.getContentType());
-        System.out.println("Body: " + response.body().asString());
-        System.out.println("Is there a bookingId: " + (bookingId>0));
-    }
-
-    @Test(description = "Create booking with negative price")
-    public void createBookingWithNegativePrice() {
-        String body = """
-                {
-                    "firstname":"Alex",
-                    "lastname":"Smith",
-                    "totalprice":-1,
-                    "depositpaid":true,
-                    "bookingdates":
-                        {
-                            "checkin":"2026-12-10",
-                            "checkout":"2026-12-15"
-                        },
-                    "additionalneeds":"Breakfast"}
-                """;
-
-        authenticateUser();
-        Response response = bookingClient.createBooking(body);
-        registerCreatedBooking(response);
-        System.out.println("Status code: " + response.statusCode());
-        System.out.println("Content-Type: " + response.getContentType());
-        System.out.println("Body: " + response.body().asString());
-        System.out.println("Is there a bookingId: " + (bookingId>0));
-    }
-
-    @Test(description = "Create booking with empty firstname")
-    public void createBookingWithEmptyFirstname() {
-        String body = """
-                {
-                    "firstname":"",
-                    "lastname":"Smith",
-                    "totalprice":250,
-                    "depositpaid":true,
-                    "bookingdates":
-                        {
-                            "checkin":"2026-12-10",
-                            "checkout":"2026-12-15"
-                        },
-                    "additionalneeds":"Breakfast"}
-                """;
-
-        authenticateUser();
-        Response response = bookingClient.createBooking(body);
-        registerCreatedBooking(response);
-        System.out.println("Status code: " + response.statusCode());
-        System.out.println("Content-Type: " + response.getContentType());
-        System.out.println("Body: " + response.body().asString());
-        System.out.println("Is there a bookingId: " + (bookingId>0));
-    }
-
-    @Test(description = "Create booking with invalid price type")
-    public void createBookingWithInvalidPriceType() {
-        String body = """
-                {
-                    "firstname":"Alex",
-                    "lastname":"Smith",
-                    "totalprice":true,
-                    "depositpaid":true,
-                    "bookingdates":
-                        {
-                            "checkin":"2026-12-10",
-                            "checkout":"2026-12-15"
-                        },
-                    "additionalneeds":"Breakfast"}
-                """;
-
-        authenticateUser();
-        Response response = bookingClient.createBooking(body);
-        registerCreatedBooking(response);
-        System.out.println("Status code: " + response.statusCode());
-        System.out.println("Content-Type: " + response.getContentType());
-        System.out.println("Body: " + response.body().asString());
-        System.out.println("Is there a bookingId: " + (bookingId>0));
-    }
-
-    @Test(description = "Create booking with 0 price")
-    public void createBookingWithZeroPrice() {
-        String body = """
-                {
-                    "firstname":"Alex",
-                    "lastname":"Smith",
-                    "totalprice":0,
-                    "depositpaid":true,
-                    "bookingdates":
-                        {
-                            "checkin":"2026-12-10",
-                            "checkout":"2026-12-15"
-                        },
-                    "additionalneeds":"Breakfast"}
-                """;
-
-        authenticateUser();
-        Response response = bookingClient.createBooking(body);
-        registerCreatedBooking(response);
-        System.out.println("Status code: " + response.statusCode());
-        System.out.println("Content-Type: " + response.getContentType());
-        System.out.println("Body: " + response.body().asString());
-        System.out.println("Is there a bookingId: " + (bookingId>0));
-    }
-
-    @Test(description = "Create booking with Positive price")
-    public void createBookingWithPositivePrice() {
-        String body = """
-                {
-                    "firstname":"Alex",
-                    "lastname":"Smith",
-                    "totalprice":1,
-                    "depositpaid":true,
-                    "bookingdates":
-                        {
-                            "checkin":"2026-12-10",
-                            "checkout":"2026-12-15"
-                        },
-                    "additionalneeds":"Breakfast"}
-                """;
-
-        authenticateUser();
-        Response response = bookingClient.createBooking(body);
-        registerCreatedBooking(response);
-        System.out.println("Status code: " + response.statusCode());
-        System.out.println("Content-Type: " + response.getContentType());
-        System.out.println("Body: " + response.body().asString());
-        System.out.println("Is there a bookingId: " + (bookingId>0));
-    }
-
-    @Test(description = "Create booking with invalid date range")
-    public void createBookingWithInvalidDateRange() {
-        String body = """
-                {
-                    "firstname":"Alex",
-                    "lastname":"Smith",
-                    "totalprice":250,
-                    "depositpaid":true,
-                    "bookingdates":
-                        {
-                            "checkin":"2026-12-10",
-                            "checkout":"2026-12-01"
-                        },
-                    "additionalneeds":"Breakfast"}
-                """;
-
-        authenticateUser();
-        Response response = bookingClient.createBooking(body);
-        registerCreatedBooking(response);
-        System.out.println("Status code: " + response.statusCode());
-        System.out.println("Content-Type: " + response.getContentType());
-        System.out.println("Body: " + response.body().asString());
-        System.out.println("Is there a bookingId: " + (bookingId>0));
     }
 
     @Test(description = "Verify booking update with invalid price type")
@@ -282,6 +219,20 @@ public class BookingNegativeTests {
 
         System.out.println("Before: " + originalState);
         System.out.println("After: " + currentState);
+    }
+
+    @Test(dataProvider = "bookingPayloads")
+    public void exploreBookingInput(String scenario, String payload) {
+
+        authenticateUser();
+        Response response = bookingClient.createBooking(payload);
+        registerCreatedBooking(response);
+        System.out.println("[SCENARIO] " + scenario);
+        System.out.println("[RESPONSE] Status code: " + response.statusCode());
+        System.out.println("[RESPONSE] Content-Type: " + response.getContentType());
+        System.out.println("[RESPONSE] Body: " + response.body().asString());
+        System.out.println("[RESPONSE] Is there a bookingId: " + (bookingId>0));
+
     }
 
     @AfterMethod(alwaysRun = true)

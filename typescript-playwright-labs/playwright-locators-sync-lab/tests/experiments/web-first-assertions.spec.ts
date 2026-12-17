@@ -201,3 +201,113 @@ test('ASSERT-09 — Test timeout vs. Assertion timeout', async ({ page }) => {
         console.log(`Total time ${totalTime} Ms `);
     }
 });
+
+test('ASSERT-10 — Custom polling', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const startTime = Date.now();
+    await page.getByRole('button', { name: 'Create Booking' }).click();
+    const status = page.locator('#status');
+    try {
+        
+        let attempts = 0;
+
+        await expect.poll(async () => {
+            attempts++;
+            const currentStatus = await status.textContent();
+            console.log(`Attempt ${attempts} - Status: ${currentStatus}`);
+
+        return currentStatus;
+
+        }, { timeout: 5000, intervals: [200]}).toBe('Completed');
+
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});
+
+test('ASSERT-11 — Custom polling intervals', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const startTime = Date.now();
+    await page.getByRole('button', { name: 'Create Booking' }).click();
+    const status = page.locator('#status');
+    try {
+        
+        let attempts = 0;
+
+        await expect.poll(async () => {
+            attempts++;
+            const currentStatus = await status.textContent();
+            console.log(`Attempt ${attempts} - Status: ${currentStatus}`);
+
+        return currentStatus;
+
+        }, { timeout: 5000, intervals: [100, 250, 500, 1000]}).toBe('Completed');
+
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});
+
+test('ASSERT-12 — Hard assertions', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const startTime = Date.now();
+    await page.getByRole('button', { name: 'Create Booking' }).click();
+    const status = page.locator('#status');
+    const confirmation = page.locator('#confirmation');
+    try {
+        
+        await expect(status).toHaveText('Completed');
+        await expect(status).toHaveText('Cancelled', {timeout: 500});
+
+        console.log('First assertion completed');
+
+        await expect(confirmation).toHaveText('Booking failed', { timeout: 500 });
+        console.log('Second assertion completed');
+
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});
+
+test('ASSERT-13 — Soft assertions', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const startTime = Date.now();
+    await page.getByRole('button', { name: 'Create Booking' }).click();
+    const status = page.locator('#status');
+    const confirmation = page.locator('#confirmation');
+    try {
+        
+        await expect(status).toHaveText('Completed');
+
+        await expect.soft(status).toHaveText('Cancelled', { timeout: 500 });
+        console.log('First assertion completed');
+
+        await expect.soft(confirmation).toHaveText('Booking failed',{ timeout: 500 });
+        console.log('Second assertion completed');
+
+        console.log('Registered errors:',test.info().errors.length);
+
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});

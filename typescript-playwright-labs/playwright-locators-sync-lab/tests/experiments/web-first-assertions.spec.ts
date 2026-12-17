@@ -1,0 +1,126 @@
+import { test, expect } from '@playwright/test';
+
+const bookingPage = `
+    <button id="create">Create Booking</button>
+
+    <p id="status">Pending</p>
+
+    <p id="confirmation" hidden>
+        Booking successfully created
+    </p>
+
+    <script>
+        document.getElementById('create')
+            .addEventListener('click', () => {
+
+                document.getElementById('status')
+                    .textContent = 'Processing';
+
+                setTimeout(() => {
+
+                    document.getElementById('status')
+                        .textContent = 'Completed';
+
+                    document.getElementById('confirmation')
+                        .hidden = false;
+
+                }, 1500);
+            });
+    </script>
+`;
+
+test('ASSERT-01 — Traditional text assertion', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const startTime = Date.now();
+    await page.getByRole('button', { name: 'Create Booking' }).click();
+    const status = await page.locator('#status').textContent();
+    try {
+        expect(status).toBe('Completed');
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});
+
+test('ASSERT-02 — Web-first text assertion', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const startTime = Date.now();
+    await page.getByRole('button', { name: 'Create Booking' }).click();
+    const status = page.locator('#status');
+    try {
+        await expect(status).toHaveText('Completed');
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});
+
+test('ASSERT-03 — Traditional visibility assertion', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const startTime = Date.now();
+    await page.getByRole('button', { name: 'Create Booking' }).click();
+    const isVisible = await page.locator('#confirmation').isVisible();
+    try {
+        expect(isVisible).toBe(true);
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});
+
+test('ASSERT-04 — Web-first visibility assertion', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const startTime = Date.now();
+    await page.getByRole('button', { name: 'Create Booking' }).click();
+    const confirmation = page.locator('#confirmation');
+
+    try {
+        await expect(confirmation).toBeVisible();
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    } finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});
+
+test('ASSERT-05 — Multiple state transitions', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const status = page.locator('#status');
+    const confirmation = page.locator('#confirmation');
+    const startTime = Date.now();
+    try {
+        await expect(status).toHaveText('Pending');
+        await expect(confirmation).toBeHidden();
+        await page.getByRole('button', { name: 'Create Booking' }).click();
+
+        await expect(status).toHaveText('Processing');
+        await expect(confirmation).toBeHidden();
+
+        await expect(confirmation).toBeVisible();
+        await expect(status).toHaveText('Completed');
+
+        await expect(confirmation).toHaveText('Booking successfully created');
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});

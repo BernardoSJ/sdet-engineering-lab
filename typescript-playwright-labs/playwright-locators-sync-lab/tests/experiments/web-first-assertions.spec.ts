@@ -124,3 +124,80 @@ test('ASSERT-05 — Multiple state transitions', async ({ page }) => {
         console.log(`Total time ${totalTime} Ms `);
     }
 });
+
+test('ASSERT-06 — Insufficient assertion timeout', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const status = page.locator('#status');
+    const startTime = Date.now();
+    try {
+        await page.getByRole('button', { name: 'Create Booking' }).click();
+        await expect(status).toHaveText('Completed', { timeout: 500 });
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});
+
+test('ASSERT-07 — Sufficient assertion timeout', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const status = page.locator('#status');
+    const startTime = Date.now();
+    try {
+        await page.getByRole('button', { name: 'Create Booking' }).click();
+        await expect(status).toHaveText('Completed', { timeout: 10_000 });
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});
+
+test('ASSERT-08 — Action timeout', async ({ page }) => {
+    await page.setContent(`
+        <button id="create" disabled>Create Booking</button>
+
+        <script>
+            setTimeout(() => {
+                document.getElementById('create')
+                    .disabled = false;
+            }, 1500);
+        </script>
+    `);
+    const createBooking = page.getByRole('button', { name: 'Create Booking' });
+    const startTime = Date.now();
+    try {
+        await createBooking.click({ timeout: 500 });
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});
+
+test('ASSERT-09 — Test timeout vs. Assertion timeout', async ({ page }) => {
+    await page.setContent(bookingPage);
+    const status = page.locator('#status');
+    const startTime = Date.now();
+    try {
+        test.setTimeout(1000);
+        await page.getByRole('button', { name: 'Create Booking' }).click();
+        await expect(status).toHaveText('Completed', { timeout: 5000 });
+        console.log('PASSED');
+    } catch (error) {
+        console.log('FAILED');
+        throw error;
+    }finally{
+        const totalTime = Date.now() - startTime;
+        console.log(`Total time ${totalTime} Ms `);
+    }
+});

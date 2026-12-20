@@ -108,6 +108,36 @@ const popupPage = `
     </script>
 `;
 
+const iframePage = `
+    <h1>Booking Management</h1>
+
+    <label>
+        Customer Name
+        <input id="customer" value="Main Customer" />
+    </label>
+
+    <iframe
+        id="booking-frame"
+        title="Booking Details"
+        srcdoc="
+            <h2>Booking Details</h2>
+
+            <label>
+                Customer Name
+                <input id='customer' />
+            </label>
+
+            <button id='save'
+                onclick='document.querySelector(&quot;p&quot;)
+                    .textContent = document.querySelector(&quot;input&quot;).value'>
+                Save
+            </button>
+
+            <p></p>
+        ">
+    </iframe>
+`;
+
 type DateScenario = {
     id: string;
     description: string;
@@ -285,8 +315,6 @@ test('INT-07 — Open and validate popup', async ({ page, context }) => {
         page.locator('#preview').click(),
     ]);
 
-    await popup.waitForLoadState('domcontentloaded');
-
     await expect(popup).toHaveTitle('Booking Preview');
     await expect(popup.getByRole('heading', { name: 'Booking Details' })).toBeVisible();
 
@@ -318,4 +346,33 @@ test('INT-08 — Interaction between pages', async ({ page, context }) => {
     expect(popup.isClosed()).toBe(true);
     await expect.poll(() => context.pages().length).toBe(1);
     await expect(page.locator('#status')).toHaveText('Confirmed');
+});
+
+test('INT-09 — Locator outside iframe', async ({ page }) => {
+    await page.setContent(iframePage);
+
+    const saveOutsideIframe = page.getByRole('button', { name: 'Save' });
+
+    await expect(saveOutsideIframe).toHaveCount(0);
+
+    const bookingFrame = page.frameLocator('#booking-frame');
+
+    await expect(bookingFrame.getByRole('button', { name: 'Save' })).toBeVisible();
+});
+
+test('INT-10 — Interaction inside iframe', async ({ page }) => {
+    await page.setContent(iframePage);
+
+    const bookingFrame = page.frameLocator('#booking-frame');
+
+    const frameCustomerInput = bookingFrame.locator('#customer');
+    await frameCustomerInput.fill('Bernardo Salinas');
+
+    await bookingFrame.getByRole('button', { name: 'Save' }).click();
+
+    const frameOutput = bookingFrame.locator('p');
+    await expect(frameOutput).toBeVisible();
+    await expect(frameOutput).toHaveText('Bernardo Salinas');
+
+    await expect(page.locator('#customer')).toHaveValue('Main Customer');
 });

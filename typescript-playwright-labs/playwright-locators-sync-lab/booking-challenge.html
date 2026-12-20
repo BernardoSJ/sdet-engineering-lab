@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Juniper Lodge | Reservations</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #1c3734; background: #f6f5ef; }
+    * { box-sizing: border-box; }
+    body, h1, h2, h3, p { margin: 0; }
+    header { background: #123e38; color: white; }
+    .wrap { width: min(1040px, 92%); margin: auto; }
+    .top, .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .top { min-height: 68px; padding-block: 12px; }
+    .brand { display: flex; align-items: center; gap: 11px; font: 24px Georgia, serif; }
+    .kicker { font: 700 11px/1.5 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .15em; color: #49665f; }
+    header .kicker { color: #e5cd98; }
+    h1 { font: 400 clamp(36px, 5vw, 52px)/1.15 Georgia, serif; letter-spacing: -.025em; margin: 30px 0 8px; }
+    h2 { font-size: 19px; }
+    h3 { font: 400 23px/1.2 Georgia, serif; }
+    .hint, .meta { color: #526b66; font-size: 14px; }
+    .layout { display: grid; grid-template-columns: minmax(320px, .9fr) minmax(360px, 1.1fr); gap: 30px; margin: 28px 0; align-items: start; }
+    .panel, article { border: 1px solid #d5dfd9; border-radius: 14px; padding: 23px; background: white; }
+    label { display: block; font-weight: 600; font-size: 14px; margin-top: 17px; }
+    input, button, ::file-selector-button { font: inherit; border-radius: 7px; }
+    input { width: 100%; min-width: 0; padding: 10px; margin-top: 5px; border: 1px solid #aebfb9; color: inherit; background: #fff; }
+    button, ::file-selector-button { cursor: pointer; font-weight: 600; font-size: 14px; border: 1px solid #9fb5ac; color: #13453c; background: #f0f6f3; padding: 8px 17px; }
+    ::file-selector-button { margin-right: 10px; padding: 5px 10px; }
+    input[type=file] { font-size: 14px; padding: 7px; }
+    .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .primary { background: #135949; border-color: #135949; color: white; width: 100%; padding: 13px; margin-top: 22px; }
+    button:hover:enabled { background: #d6e8df; }
+    .primary:hover:enabled { background: #0d4035; }
+    button:disabled { cursor: default; opacity: .64; }
+    :focus-visible { outline: 3px solid #bc671c; outline-offset: 3px; }
+    fieldset { min-width: 0; padding: 0; border: none; margin: 0; }
+    #message { font-size: 14px; margin-top: 12px; min-height: 21px; color: #17614b; font-weight: 600; }
+    #message.error { color: #a43324; }
+    .list-title { margin: 0 2px 13px; }
+    article { margin-bottom: 13px; }
+    article .meta { margin: 12px 0; }
+    .document { font-size: 14px; overflow-wrap: anywhere; flex: 1; }
+    h3 { overflow-wrap: anywhere; }
+    .status { border-radius: 18px; font-size: 13px; font-weight: 600; padding: 4px 11px; color: #825113; background: #fff1d7; }
+    .status.confirmed { background: #d7f1e5; color: #14543c; }
+    .ref { font: 13px/1.5 ui-monospace, monospace; color: #516962; letter-spacing: .04em; }
+    .preview { width: min(460px, 92%); margin: 36px auto; }
+    .preview h1 { font-size: 32px; margin: 8px 0 20px; }
+    iframe { display: block; width: 100%; border: 0; height: 220px; border-radius: 8px; }
+    @media (max-width: 850px) { .layout { grid-template-columns: 1fr; gap: 24px; } }
+    @media (max-width: 450px) { .dates { grid-template-columns: 1fr; gap: 0; } .panel, article { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="brand">
+        <svg aria-hidden="true" width="33" height="38" viewBox="0 0 33 38" fill="none" stroke="#ecd196" stroke-width="1.9" stroke-linejoin="round">
+          <path d="M16 35V5M6 15 16 3l10 12M3 24l13-13 13 13M1 32l15-13 15 13"/>
+        </svg>
+        Juniper Lodge
+      </div>
+      <span class="kicker">Front desk &nbsp;/&nbsp; Practice mode</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Reservations</h1>
+    <p class="hint">This local demo keeps only the file name. Refresh to reset the guest list.</p>
+    <div class="layout">
+      <section class="panel" aria-labelledby="new-title">
+        <h2 id="new-title">New booking</h2>
+        <form id="booking" novalidate>
+          <fieldset id="fields">
+            <label for="customer">Customer name</label>
+            <input id="customer" autocomplete="off" placeholder="Full name" required>
+            <div class="dates">
+              <div><label for="checkin">Check-in</label><input id="checkin" type="date" required></div>
+              <div><label for="checkout">Check-out</label><input id="checkout" type="date" required></div>
+            </div>
+            <label for="document">Booking document</label>
+            <input id="document" type="file" required>
+            <button class="primary" type="submit">Create booking</button>
+          </fieldset>
+          <p id="message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <section aria-labelledby="list-title">
+        <div class="row list-title">
+          <h2 id="list-title">Guest list</h2>
+          <span id="total" class="hint"></span>
+        </div>
+        <div id="bookings"></div>
+      </section>
+    </div>
+  </main>
+  <template id="card">
+    <article>
+      <div class="row"><p class="ref" data-testid="reference"></p><span class="status" data-testid="state"></span></div>
+      <h3></h3>
+      <p class="meta"></p>
+      <div class="row"><p class="document"></p><button type="button">Review</button></div>
+    </article>
+  </template>
+  <template id="popup">
+    <main class="panel preview">
+      <p class="kicker">Juniper Lodge</p>
+      <h1>Review booking</h1>
+      <iframe title="Booking details"></iframe>
+      <button type="button" class="primary">Confirm booking</button>
+    </main>
+  </template>
+  <script>
+    (() => {
+      'use strict';
+      const byId = id => document.getElementById(id);
+      const issued = new Set();
+
+      function makeBooking(customer, checkin, checkout, file) {
+        let ref;
+        do {
+          ref = 'BK-' + (100000 + Math.floor(Math.random() * 900000));
+        } while (issued.has(ref));
+        issued.add(ref);
+        return { customer, checkin, checkout, file, ref, state: 'Pending' };
+      }
+
+      const bookings = [
+        makeBooking('Alex Smith', '2027-01-03', '2027-01-06', 'alex.txt'),
+        makeBooking('Mary Johnson', '2027-01-07', '2027-01-10', 'mary.txt')
+      ];
+
+      function render() {
+        const list = byId('bookings');
+        list.replaceChildren();
+        for (const booking of bookings) {
+          const card = byId('card').content.firstElementChild.cloneNode(true);
+          card.querySelector('h3').textContent = booking.customer;
+          card.querySelector('.ref').textContent = booking.ref;
+          card.querySelector('.meta').textContent = booking.checkin + ' → ' + booking.checkout;
+          card.querySelector('.document').textContent = booking.file;
+          const state = card.querySelector('.status');
+          state.textContent = booking.state;
+          state.classList.toggle('confirmed', booking.state === 'Confirmed');
+          const review = card.querySelector('button');
+          review.disabled = booking.state !== 'Pending';
+          review.addEventListener('click', () => openPreview(booking));
+          list.append(card);
+        }
+        byId('total').textContent = bookings.length + ' bookings';
+      }
+
+      function show(text, error = false) {
+        byId('message').textContent = text;
+        byId('message').classList.toggle('error', error);
+      }
+
+      function openPreview(booking) {
+        const popup = window.open('', '_blank');
+        if (!popup) {
+          show('Allow popups to review bookings', true);
+          return;
+        }
+        const doc = popup.document;
+        doc.documentElement.lang = 'en';
+        doc.title = 'Booking Preview';
+        doc.head.append(document.querySelector('style').cloneNode(true));
+        doc.body.append(doc.importNode(byId('popup').content, true));
+        const details = doc.createElement('div');
+        for (const text of [booking.customer, booking.ref, booking.checkin + ' → ' + booking.checkout, booking.file]) {
+          const line = doc.createElement('p');
+          line.textContent = text;
+          details.append(line);
+        }
+        doc.querySelector('iframe').srcdoc =
+          '<!doctype html><html lang="en"><head><title>Booking details</title>' +
+          '<style>body{margin:0;padding:16px;background:#eff4f0;color:#1c3734;font:16px/1.4 system-ui,sans-serif}' +
+          'p{margin:0 0 12px;overflow-wrap:anywhere}p:first-child{font:24px Georgia,serif}</style></head>' +
+          '<body>' + details.innerHTML + '</body></html>';
+        doc.querySelector('button').addEventListener('click', () => {
+          if (booking.state === 'Pending') {
+            booking.state = 'Confirming';
+            render();
+            window.setTimeout(() => {
+              booking.state = 'Confirmed';
+              render();
+            }, 700);
+          }
+          popup.close();
+        }, { once: true });
+      }
+
+      byId('booking').addEventListener('submit', event => {
+        event.preventDefault();
+        const customer = byId('customer').value.trim();
+        const checkin = byId('checkin').value;
+        const checkout = byId('checkout').value;
+        const file = byId('document').files[0];
+        if (!customer) return show('Missing customer name', true);
+        if (!checkin || !checkout) return show('Missing dates', true);
+        if (byId('checkout').valueAsNumber <= byId('checkin').valueAsNumber) {
+          return show('Invalid date range', true);
+        }
+        if (!file) return show('Missing document', true);
+        byId('fields').disabled = true;
+        show('Creating booking…');
+        window.setTimeout(() => {
+          const booking = makeBooking(customer, checkin, checkout, file.name);
+          bookings.unshift(booking);
+          render();
+          byId('booking').reset();
+          byId('fields').disabled = false;
+          show('Booking created · ' + booking.ref);
+        }, 800);
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
